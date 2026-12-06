@@ -68,7 +68,7 @@ pathmunge() {
   fi
 }
 
-function printhelp() {
+printhelp() {
   [[ "$-" =~ i ]] || return
 
   local keyword="$1"
@@ -85,7 +85,7 @@ function printhelp() {
   printf "* %b\n" "$text" | fold -s -w 80
 }
 
-function printwarning() {
+printwarning() {
   [[ "$-" =~ i ]] || return
 
   local keyword="$1"
@@ -103,7 +103,7 @@ function printwarning() {
 }
 
 printhelp "clean_ssh" "run clean_ssh to remove hanging sockets e.g. after reboot"
-function clean_ssh() {
+clean_ssh() {
   if [[ -n "${SSH_SOCK_PTR}" ]] && [[ -e "${SSH_SOCK_PTR}" ]]; then
     rm -vf "${SSH_SOCK_PTR}"
   fi
@@ -113,7 +113,7 @@ function clean_ssh() {
   fi
 }
 
-function _mkdirp() {
+_mkdirp() {
   local directory="$1"
   shift
   local text="$*"
@@ -132,6 +132,10 @@ function _mkdirp() {
   printf "* create directory %b\n" "$text" | fold -s -w 80
   mkdir -p "${directory}"
 
+}
+
+markdownlint() {
+  podman run -v $PWD:/workdir ghcr.io/igorshubovych/markdownlint-cli:latest "$*"
 }
 
 # ---------------------------------------------------------------------------- #
@@ -228,19 +232,6 @@ pathmunge "$HOME/node_modules/.bin"
 export PATH
 
 # ---------------------------------------------------------------------------- #
-#                                  powerline                                   #
-# ---------------------------------------------------------------------------- #
-if command -v powerline-daemon >/dev/null 2>&1; then
-  powerline-daemon -q
-  POWERLINE_BASH_CONTINUATION=1
-  POWERLINE_BASH_SELECT=1
-
-  if [[ -f "/usr/share/powerline/bash/powerline.sh" ]]; then
-    source /usr/share/powerline/bash/powerline.sh
-  fi
-fi
-
-# ---------------------------------------------------------------------------- #
 #                                 tmux-project                                 #
 # ---------------------------------------------------------------------------- #
 if command -v tmux-project >/dev/null 2>&1; then
@@ -331,8 +322,6 @@ if [ -d ~/.bashrc.d ]; then
     fi
   done
 fi
-
-export USE_POWERLINE="false"
 
 unset rc
 
