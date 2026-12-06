@@ -1,0 +1,6 @@
+require("jvzantvoort.options")
+require("jvzantvoort.keymaps")
+require("jvzantvoort.filetypes")
+require("jvzantvoort.lazy_init")
+require("jvzantvoort.colorscheme")
+require("jvzantvoort.ansible")
