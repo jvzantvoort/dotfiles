@@ -1,0 +1,9 @@
+# =============================================================================
+# Environment
+# =============================================================================
+
+export EDITOR=vim
+export GPG_TTY=$(tty)
+export PAGER=less
+export PYENV_ROOT="$HOME/.pyenv"
+export NVM_DIR="$HOME/.nvm"

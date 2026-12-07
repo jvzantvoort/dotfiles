@@ -1,0 +1,211 @@
+# RBenv init
+#eval "$(rbenv init - zsh)"
+#PyEnv
+#alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
+#export PYENV_ROOT="$HOME/.pyenv"
+#command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
+#eval "$(pyenv init -)"
+#eval "$(pyenv virtualenv-init -)"
+#
+
+#ARM gcp
+
+#export PATH=/opt/homebrew/share/google-cloud-sdk/bin:"$PATH"
+
+# =============================================================================
+# Homebrew
+# =============================================================================
+
+if [[ -x /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# =============================================================================
+# History
+# =============================================================================
+
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+
+setopt HIST_IGNORE_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt SHARE_HISTORY
+
+# =============================================================================
+# Shell Behavior
+# =============================================================================
+
+setopt AUTO_CD
+setopt INTERACTIVE_COMMENTS
+setopt EXTENDED_GLOB
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+
+# =============================================================================
+# Completion
+# =============================================================================
+
+FPATH="$(brew --prefix)/share/zsh-completions:$FPATH"
+
+autoload -Uz compinit
+compinit -d ~/.zcompdump
+
+# =============================================================================
+# PATH
+# =============================================================================
+
+typeset -U path PATH
+
+path=(
+    "$HOME/bin"
+    "$HOME/.local/bin"
+    "$HOME/.krew/bin"
+    "$HOME/neovim/bin"
+    "$HOME/.cargo/bin"
+    "$HOME/go/bin"
+    "/opt/homebrew/share/google-cloud-sdk/bin"
+    $path
+)
+
+export PATH
+
+# =============================================================================
+# Prompt (Git-Aware)
+# =============================================================================
+
+autoload -Uz vcs_info
+
+zstyle ':vcs_info:git:*' formats '(%b)'
+
+precmd() {
+    vcs_info
+}
+
+setopt PROMPT_SUBST
+
+#PROMPT='%F{green}%n@%m%f %F{cyan}%~%f ${vcs_info_msg_0_}
+#❯ '
+PROMPT='%F{green}%n@%m%f %F{yellow}%D{%H:%M:%S}%f %F{cyan}%~%f ${vcs_info_msg_0_}
+❯ '
+
+# =============================================================================
+# Aliases
+# =============================================================================
+
+alias ll='ls -lah'
+alias la='ls -la'
+alias l='ls -l'
+
+# Modern replacements
+command -v bat >/dev/null 2>&1 && alias cat='bat'
+command -v eza >/dev/null 2>&1 && alias ls='eza'
+command -v rg >/dev/null 2>&1 && alias grep='rg'
+
+# Kubernetes
+alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kgs='kubectl get svc'
+alias kgn='kubectl get nodes'
+alias kctx='kubectx'
+alias kns='kubens'
+
+# Terraform
+alias tf='terraform'
+
+# Homebrew
+alias pkg='brew'
+alias brewu='brew update && brew upgrade && brew cleanup'
+
+# Git
+alias gs='git status'
+alias gl='git pull'
+alias gp='git push'
+alias gd='git diff'
+
+# =============================================================================
+# FZF
+# =============================================================================
+
+if command -v fzf >/dev/null 2>&1; then
+    eval "$(fzf --zsh)"
+
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+fi
+
+# =============================================================================
+# rbenv
+# =============================================================================
+
+if command -v rbenv >/dev/null 2>&1; then
+    eval "$(rbenv init - zsh)"
+fi
+
+# =============================================================================
+# pyenv
+# =============================================================================
+
+export PYENV_ROOT="$HOME/.pyenv"
+
+if [[ -d "$PYENV_ROOT" ]]; then
+    export PATH="$PYENV_ROOT/bin:$PATH"
+fi
+
+if command -v pyenv >/dev/null 2>&1; then
+    eval "$(pyenv init -)"
+    eval "$(pyenv virtualenv-init -)"
+fi
+
+# Homebrew workaround when pyenv shims are first in PATH
+alias brew='env PATH="${PATH//$(pyenv root)\/shims:/}" brew'
+
+# =============================================================================
+# asdf
+# =============================================================================
+
+#if command -v asdf >/dev/null 2>&1; then
+#    export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+#
+#    ASDF_SH="$(brew --prefix asdf)/libexec/asdf.sh"
+#
+#    [[ -f "$ASDF_SH" ]] && source "$ASDF_SH"
+#fi
+
+# =============================================================================
+# NVM
+# =============================================================================
+
+export NVM_DIR="$HOME/.nvm"
+
+[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+
+# =============================================================================
+# Rust
+# =============================================================================
+
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
+# =============================================================================
+# tmux-project
+# =============================================================================
+
+if command -v tmux-project >/dev/null 2>&1; then
+    eval "$(tmux-project shell)"
+fi
+
+# =============================================================================
+# YubiKey / Smartcard
+# =============================================================================
+
+gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1
+
+# =============================================================================
+# Local Overrides
+# =============================================================================
+
+if [[ -d "$HOME/.zshrc.d" ]]; then
+    for f in "$HOME"/.zshrc.d/*(.N); do
+        source "$f"
+    done
+fi
